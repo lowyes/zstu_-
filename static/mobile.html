@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>知因 · 手机扫码上传</title>
+<style>
+*{box-sizing:border-box}
+html,body{
+ margin:0;min-height:100%;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ background:
+  radial-gradient(ellipse 85% 320px at 20% 0%,rgba(147,197,255,.32),transparent 72%),
+  linear-gradient(160deg,#edf5ff,#f8fbff 48%,#eaf5ff);
+ color:#162d4c;
+ -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:520px;margin:0 auto;padding:28px 18px 44px}
+.card{
+ background:rgba(255,255,255,.96);
+ border:1px solid rgba(217,232,250,.95);
+ border-radius:24px;padding:24px 20px;
+ box-shadow:0 16px 44px rgba(24,70,138,.1),0 2px 6px rgba(24,70,138,.04);
+}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.brand .mark{width:90px;height:auto;flex:none}
+.brand b{font-size:1rem;color:#142f54;letter-spacing:.01em}
+h1{font-size:1.3rem;margin:0 0 8px;color:#11294b;letter-spacing:-.01em}
+p{margin:0;color:#556b89;line-height:1.72;font-size:.92rem}
+.drop{
+ border:1.8px dashed #9fc3fc;
+ background:linear-gradient(180deg,#f6faff,#edf5ff);
+ border-radius:18px;padding:24px 16px;text-align:center;margin-top:18px;
+ transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.drop.over{border-color:#256af0;background:#e5f1ff;box-shadow:0 0 0 4px rgba(37,106,240,.14)}
+.drop b{display:block;font-size:1rem;color:#16335b;margin-bottom:6px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}
+.btn{
+ border:1px solid #d5e5fd;border-radius:13px;padding:13px 12px;
+ font-size:.95rem;font-weight:600;cursor:pointer;
+ background:#eef5ff;color:#1f5ac4;
+ transition:transform .16s ease,background .18s ease,box-shadow .18s ease,border-color .18s ease;
+ -webkit-tap-highlight-color:transparent;
+}
+.btn:active:not(:disabled){transform:scale(.975)}
+.btn:hover:not(:disabled){background:#e1eeff;border-color:#a8cbff}
+.btn.primary{
+ border-color:transparent;
+ background:linear-gradient(135deg,#2e7aff,#1f61ec);color:#fff;
+ box-shadow:0 8px 20px rgba(31,97,236,.28),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.btn.primary:hover:not(:disabled){background:linear-gradient(135deg,#206df8,#1654dc);box-shadow:0 10px 24px rgba(31,97,236,.34)}
+.btn:disabled{opacity:.52;pointer-events:none}
+input[type=file]{display:none}
+.list{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.item{
+ border:1px solid #e1ecf9;border-radius:14px;padding:12px 14px;
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ font-size:.9rem;background:#fbfdff;box-shadow:0 2px 8px rgba(24,62,118,.03);
+ animation:itemIn .2s ease;
+}
+@keyframes itemIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#1b3557;font-weight:500}
+.item .state{font-size:.8rem;font-weight:600;white-space:nowrap;padding:3px 9px;border-radius:999px}
+.ok{color:#0a7d5e;background:#e6faf2;border:1px solid #c6f0e1}
+.err{color:#c4353d;background:#fff1f2;border:1px solid #fbd2d5}
+.wait{color:#ad6a12;background:#fff6e5;border:1px solid #fbe0b4}
+.tip{
+ margin-top:16px;padding:12px 14px;border-radius:13px;
+ background:#f4f8ff;border:1px solid #e3eefb;
+ font-size:.83rem;color:#627894;line-height:1.68;
+}
+img.preview{max-width:100%;border-radius:12px;margin-top:6px;display:block}
+/* 手机拍照/选图后的选区 */
+.crop-mask{position:fixed;inset:0;z-index:50;background:rgba(8,18,36,.58);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:12px}
+.crop-card{width:min(520px,100%);max-height:96vh;background:#fff;border-radius:18px;padding:14px;box-shadow:0 24px 70px rgba(12,38,84,.32);display:flex;flex-direction:column;gap:11px;overflow:auto}
+.crop-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.crop-head b{display:block;font-size:1rem;color:#162d4d}
+.crop-head small{display:block;margin-top:3px;color:#627894;font-size:.82rem;line-height:1.5}
+.crop-stage{position:relative;overflow:hidden;border-radius:12px;background:#0e1c30;display:inline-block;align-self:center;line-height:0;touch-action:none;user-select:none;max-width:100%}
+.crop-stage img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:12px;pointer-events:none}
+.crop-box{position:absolute;border:2px solid #3d8bff;background:rgba(61,139,255,.08);box-shadow:0 0 0 9999px rgba(8,18,36,.52);cursor:move;touch-action:none}
+.crop-handle{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #2f7df6;box-shadow:0 1px 6px rgba(0,0,0,.28)}
+.crop-handle.tl{left:-12px;top:-12px}
+.crop-handle.tr{right:-12px;top:-12px}
+.crop-handle.bl{left:-12px;bottom:-12px}
+.crop-handle.br{right:-12px;bottom:-12px}
+.crop-size{flex:none;margin-top:1px;background:#eef5ff;color:#1f5ac4;border:1px solid #d5e5fd;padding:4px 9px;border-radius:999px;font:600 11px/1.3 ui-monospace,Consolas,monospace;white-space:nowrap}
+.crop-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.crop-actions .btn.primary{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="brand"><img class="mark" src="/static/landing/zhiyin.svg" alt="知因"><b>手机扫码上传</b></div>
+    <h1>上传题目 / 作答图片</h1>
+    <p>用手机拍照或从相册选择，上传后图片会自动出现在电脑端的题目预览中并开始 OCR 识别。</p>
+    <div class="drop" id="drop">
+      <b>点击下方按钮拍照或选择图片</b>
+      <p>支持 JPG / PNG / WebP / PDF，每份不超过 10 MB，一次会话最多 8 份。</p>
+    </div>
+    <div class="btns">
+      <button class="btn primary" type="button" id="cameraBtn">拍照上传</button>
+      <button class="btn" type="button" id="albumBtn">选择图片 / PDF</button>
+    </div>
+    <input type="file" id="camera" accept="image/*" capture="environment">
+    <input type="file" id="album" accept="image/jpeg,image/png,image/webp,application/pdf" multiple>
+    <div class="list" id="list"></div>
+    <div class="tip" id="tip">拍照或选择图片后，可拖动蓝色选框并缩放四角，只上传框选区域；上传过程中请保持页面打开，识别完成后回到电脑端继续核对。</div>
+  </div>
+</div>
+<script>
+'use strict';
+const token = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+const list = document.getElementById('list');
+const tip = document.getElementById('tip');
+const drop = document.getElementById('drop');
+let busy = false;
+
+function file64(file) {
+  return new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(',')[1] || '');
+    r.onerror = () => fail(new Error('读取文件失败'));
+    r.readAsDataURL(file);
+  });
+}
+
+function entry(file, cls, state) {
+  const row = document.createElement('div');
+  row.className = 'item';
+  const name = document.createElement('div');
+  name.className = 'name';
+  name.textContent = file ? file.name : '文件';
+  const st = document.createElement('div');
+  st.className = 'state ' + cls;
+  st.textContent = state;
+  row.append(name, st);
+  list.prepend(row);
+  return st;
+}
+
+async function uploadOne(file) {
+  const st = entry(file, 'wait', '上传中…');
+  try {
+    if (!token) throw new Error('缺少上传码，请重新扫码。');
+    if (file.size > 10 * 1024 * 1024) throw new Error('文件超过 10 MB');
+    const data = await file64(file);
+    const res = await fetch('/api/mobile_upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, data })
+    });
+    const v = await res.json();
+    if (!res.ok) throw new Error(v.error || '上传失败');
+    st.className = 'state ok';
+    st.textContent = '已上传，电脑端识别中';
+  } catch (ex) {
+    st.className = 'state err';
+    st.textContent = ex.message || '上传失败';
+    tip.textContent = '上传失败：' + (ex.message || '请重试') + '。如果二维码已过期，请在电脑端重新生成。';
+  }
+}
+
+function cropImage(file) {
+  return new Promise(resolve => {
+    const old = document.querySelector('.crop-mask');
+    if (old) old.remove();
+    const mask = document.createElement('div');
+    mask.className = 'crop-mask';
+    mask.innerHTML = `<div class="crop-card">
+      <div class="crop-head"><div><b>选择要识别的区域</b><small>拖动蓝色选框移动，拖动四角方框缩放；只上传框内内容</small></div><span class="crop-size"></span></div>
+      <div class="crop-stage"><img draggable="false" alt="选择识别区域"><div class="crop-box"><i class="crop-handle tl" data-h="tl"></i><i class="crop-handle tr" data-h="tr"></i><i class="crop-handle bl" data-h="bl"></i><i class="crop-handle br" data-h="br"></i></div></div>
+      <div class="crop-actions">
+        <button type="button" class="btn" id="cropFull">使用整张</button>
+        <button type="button" class="btn" id="cropCancel">取消</button>
+        <button type="button" class="btn primary" id="cropOk">上传选中区域</button>
+      </div>
+    </div>`;
+    document.body.append(mask);
+    const img = mask.querySelector('img'), box = mask.querySelector('.crop-box'), stage = mask.querySelector('.crop-stage');
+    const url = URL.createObjectURL(file);
+    let st = null, drag = null, finished = false;
+    const finish = value => {
+      if (finished) return;
+      finished = true;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      mask.remove();
+      URL.revokeObjectURL(url);
+      resolve(value);
+    };
+    const draw = () => {
+      if (!st) return;
+      box.style.left = st.x + 'px';
+      box.style.top = st.y + 'px';
+      box.style.width = st.w + 'px';
+      box.style.height = st.h + 'px';
+      const label = mask.querySelector('.crop-size');
+      if (label) label.textContent = Math.round(st.w) + ' × ' + Math.round(st.h);
+    };
+    const onMove = e => {
+      if (!drag || !st) return;
+      e.preventDefault();
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0, s = drag.st, W = img.clientWidth, H = img.clientHeight;
+      if (drag.mode === 'move') {
+        st = { x: s.x + dx, y: s.y + dy, w: s.w, h: s.h };
+      } else {
+        let l = s.x, t = s.y, r = s.x + s.w, b = s.y + s.h;
+        if (drag.h.includes('l')) l = Math.min(r - 36, Math.max(0, s.x + dx));
+        if (drag.h.includes('r')) r = Math.max(l + 36, Math.min(W, s.x + s.w + dx));
+        if (drag.h.includes('t')) t = Math.min(b - 36, Math.max(0, s.y + dy));
+        if (drag.h.includes('b')) b = Math.max(t + 36, Math.min(H, s.y + s.h + dy));
+        st = { x: l, y: t, w: r - l, h: b - t };
+      }
+      st.w = Math.max(36, Math.min(W, st.w));
+      st.h = Math.max(36, Math.min(H, st.h));
+      st.x = Math.max(0, Math.min(W - st.w, st.x));
+      st.y = Math.max(0, Math.min(H - st.h, st.y));
+      draw();
+    };
+    const onUp = () => { drag = null; };
+    box.addEventListener('pointerdown', e => {
+      if (!st) return;
+      const h = e.target.closest('[data-h]')?.dataset.h;
+      if (!h && !e.target.closest('.crop-box')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      drag = { mode: h ? 'resize' : 'move', h, x0: e.clientX, y0: e.clientY, st: { ...st } };
+    });
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    img.onload = () => {
+      const W = img.clientWidth, H = img.clientHeight;
+      st = { x: Math.round(W * .04), y: Math.round(H * .04), w: Math.round(W * .92), h: Math.round(H * .92) };
+      draw();
+    };
+    img.onerror = () => finish(file);
+    img.src = url;
+    mask.querySelector('#cropCancel').onclick = () => finish(null);
+    mask.querySelector('#cropFull').onclick = () => finish(file);
+    mask.querySelector('#cropOk').onclick = () => {
+      if (!st || !img.naturalWidth) return finish(file);
+      const sx = img.naturalWidth / img.clientWidth, sy = img.naturalHeight / img.clientHeight;
+      const cw = Math.max(1, Math.round(st.w * sx)), ch = Math.max(1, Math.round(st.h * sy));
+      const canvas = document.createElement('canvas');
+      canvas.width = cw; canvas.height = ch;
+      canvas.getContext('2d').drawImage(img, Math.round(st.x * sx), Math.round(st.y * sy), cw, ch, 0, 0, cw, ch);
+      canvas.toBlob(blob => {
+        if (!blob) return finish(file);
+        const base = (file.name || 'image').replace(/\.[^.]+$/, '');
+        finish(new File([blob], base + '-crop.jpg', { type: 'image/jpeg' }));
+      }, 'image/jpeg', .92);
+    };
+  });
+}
+
+async function handleFiles(files) {
+  if (busy) return;
+  const arr = Array.from(files || []);
+  if (!arr.length) return;
+  busy = true;
+  document.querySelectorAll('.btn').forEach(b => b.disabled = true);
+  try {
+    for (let f of arr) {
+      if (/^image\//.test(f.type || '') || /\.(jpe?g|png|webp)$/i.test(f.name || '')) {
+        const picked = await cropImage(f);
+        if (picked === null) continue;
+        f = picked;
+      }
+      await uploadOne(f);
+    }
+  } finally {
+    busy = false;
+    document.querySelectorAll('.btn').forEach(b => b.disabled = false);
+  }
+}
+
+document.getElementById('cameraBtn').onclick = () => document.getElementById('camera').click();
+document.getElementById('albumBtn').onclick = () => document.getElementById('album').click();
+document.getElementById('camera').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
+document.getElementById('album').onchange = e => { handleFiles(e.target.files); e.target.value = ''; };
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="250" viewBox="0 0 460 250" preserveAspectRatio="none">
+ <defs>
+  <radialGradient id="film" cx=".5" cy=".48" r=".5">
+   <stop stop-color="white" stop-opacity=".65"/><stop offset=".65" stop-color="#f5faff" stop-opacity=".5"/>
+   <stop offset=".84" stop-color="#f5e9ff" stop-opacity=".43"/><stop offset=".94" stop-color="#deecff" stop-opacity=".62"/>
+   <stop offset=".985" stop-color="white" stop-opacity=".34"/><stop offset="1" stop-color="#ffe8fa" stop-opacity=".64"/>
+  </radialGradient>
+  <linearGradient id="rim" x2=".7" y2="1">
+   <stop stop-color="white"/><stop offset=".28" stop-color="#daedff"/><stop offset=".47" stop-color="#faf2ff" stop-opacity=".45"/>
+   <stop offset=".66" stop-color="#fff1fc"/><stop offset=".86" stop-color="#c3faff"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <linearGradient id="glint" x1="0" x2="1" y2=".18">
+   <stop stop-color="#fff" stop-opacity="0"/><stop offset=".52" stop-color="white" stop-opacity=".94"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="glow" x="-20%" y="-10%" width="140%" height="130%"><feGaussianBlur stdDeviation="2.5"/></filter>
+ </defs>
+ <path d="M6 116 C6 39 103 6 228 6 C358 6 454 39 454 115 C454 154 427 182 383 198 Q363 209 389 238 Q365 234 351 219 Q345 212 336 214 C305 222 267 226 225 226 C80 226 6 193 6 116Z" fill="url(#film)" stroke="url(#rim)" stroke-width="1.9"/>
+ <g filter="url(#glow)" fill="none" stroke-width="5">
+  <path d="M21 105 Q34 46 142 22" stroke="url(#glint)"/>
+  <path d="M391 48 Q445 78 443 123" stroke="#ffe7ff" stroke-opacity=".78"/>
+  <path d="M30 152 Q74 207 182 211" stroke="#e0ffff" stroke-opacity=".82"/>
+  <path d="M266 217 Q342 212 377 194" stroke="#ffe4f5" stroke-opacity=".72"/>
+ </g>
+ <path d="M33 75 Q73 26 178 17 Q84 29 33 75 M17 113 Q24 79 53 68 Q31 84 17 113 M263 15 Q323 15 391 47 Q332 23 263 15 M407 175 Q386 194 353 198 Q386 188 407 175" fill="#ffffffcd"/>
+</svg>
