@@ -1,0 +1,9 @@
+starlette==1.7.0
+uvicorn==0.54.0
+requests==2.34.2
+truststore==0.10.5
+pillow==12.3.0
+langgraph==1.2.25
+sympy==1.14.0
+qrcode==8.3
+python-pptx>=1.0.0

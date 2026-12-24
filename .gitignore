@@ -1,0 +1,23 @@
+.local/
+.venv/
+.env*
+__pycache__/
+*.dpapi
+*.sqlite3*
+*.db*
+*.log
+
+# Local credentials, generated files and backups
+*.key
+*.pem
+*.env
+*.py[cod]
+*.zip
+*.bak
+.pytest_cache/
+.idea/
+.vscode/
+.DS_Store
+# Offline course materials (restore locally from the deployment archive)
+/pages/
+/calculus/

@@ -1,5 +1,35 @@
 # 知因 · 大学学习空间 3.5 师生版
 
+知因提供作业批改、错题复习、AI 学伴与教师复核功能。浏览器界面和 Python 服务在同一个项目中。
+
+## 本地启动
+
+在仓库根目录运行以下命令。Linux 和 macOS 使用 Bash。
+
+```bash
+bash setup.sh
+bash run.sh
+```
+
+Windows 用户先运行 `Setup.cmd`，再运行 `Start.cmd`。打开 [本地首页](http://127.0.0.1:8767/)。AI 问答与图片识别需要另行配置对应服务的密钥。
+
+## 源码导航
+
+| 位置 | 用途 |
+| --- | --- |
+| `app.py`、`admin.py` | 网站入口、接口、后台管理 |
+| `services.py`、`checking.py`、`grading_jobs.py` | 模型调用、答案核对、批改任务 |
+| `tutor_memory.py`、`learning.py`、`library_search.py` | 学伴记忆、学习进度、讲义检索 |
+| `bank.py`、`calc_source.py`、`studio.py` | 题库、课程资料与练习 |
+| `static/` | 页面、样式、脚本、字体和图标 |
+| `test_*.py` | 离线回归测试 |
+
+## 数据与测试
+
+Git 不跟踪 `.local/`、虚拟环境、数据库、密钥和教材资源。需要高数原题与原页时，从有权使用的完整部署包中将 `ZhiyinPro/calculus/` 和 `ZhiyinPro/pages/` 放到与 `app.py` 同级的位置。缺少这两个目录时无法查看扫描题与原页。
+
+安装依赖后运行 `.venv/bin/python -m unittest discover`。完整测试需要上述教材资源。
+
 ## 从 3.4.2 长卷版升级
 
 1. 暂停原服务并备份项目及实际数据库。若使用 ZHIYIN_DB，请按原配置备份相应位置。保留原来的 .local、环境变量、依赖和启动参数。
